@@ -53,7 +53,7 @@ const SITE = {
 
 // The CMS agent page you want to embed. If it blocks framing (X-Frame-Options
 // or CSP frame-ancestors), the "Open in a new tab" fallback below still works.
-const INVENTORY_EMBED_URL = "https://watchtrack.com/inventory/j-t-timepieces"
+const INVENTORY_EMBED_URL = "https://watchtrack.com/inventory/jt-timepieces"
 
 // Where your working email handler lives. Point this at the route/action you
 // already got sending mail. Expects a JSON body of the form fields.
