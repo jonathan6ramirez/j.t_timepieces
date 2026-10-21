@@ -39,7 +39,7 @@ const SITE = {
   //name: "J.T. Timepieces",
   //tagline: "Browse the current inventory and reach out — we'll get back to you fast.",
   email: "jonathan@jttimepieces.com",
-  phone: "(903) 423-2386",
+  phone: "(903) 347-3481",
   //location: "Mount Pleasant, TX",
   name: "JT Timepieces",
   tagline:
