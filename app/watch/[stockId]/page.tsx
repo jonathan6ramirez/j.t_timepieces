@@ -66,12 +66,14 @@ export default async function WatchPage({ params }: Props) {
           </Link>
         </Button>
 
-        <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-12">
-          <div className="lg:sticky lg:top-24 lg:self-start">
+        {/* minmax(0, …) and min-w-0 stop a long row of thumbnails (or a long
+            word) from stretching the page wider than the phone screen. */}
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-12">
+          <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
             <PhotoGallery photos={l.photos.map(photoUrl)} alt={l.title} />
           </div>
 
-          <div className="flex flex-col gap-6">
+          <div className="flex min-w-0 flex-col gap-6 [overflow-wrap:anywhere]">
             <div>
               <p className="text-sm font-medium uppercase tracking-widest text-muted-foreground">{l.brand}</p>
               <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">{l.title}</h1>

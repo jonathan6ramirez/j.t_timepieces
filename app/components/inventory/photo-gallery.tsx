@@ -12,6 +12,18 @@ import { cn } from "@/lib/utils"
 export function PhotoGallery({ photos, alt }: { photos: string[]; alt: string }) {
   const [index, setIndex] = React.useState(0)
   const [viewing, setViewing] = React.useState(false)
+  const strip = React.useRef<HTMLDivElement>(null)
+
+  // Keep the current photo's thumbnail in view when swiping through many photos.
+  React.useEffect(() => {
+    const row = strip.current
+    const thumb = row?.children[index] as HTMLElement | undefined
+    if (!row || !thumb) return
+    const left = thumb.offsetLeft - row.offsetLeft
+    if (left < row.scrollLeft || left + thumb.offsetWidth > row.scrollLeft + row.clientWidth) {
+      row.scrollTo({ left: left - (row.clientWidth - thumb.offsetWidth) / 2, behavior: "smooth" })
+    }
+  }, [index])
   const touchX = React.useRef<number | null>(null)
   const count = photos.length
   const go = React.useCallback((step: number) => setIndex((i) => (i + step + count) % count), [count])
@@ -25,7 +37,7 @@ export function PhotoGallery({ photos, alt }: { photos: string[]; alt: string })
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex min-w-0 flex-col gap-3">
       <div
         className="group relative aspect-square cursor-zoom-in overflow-hidden rounded-lg border bg-muted"
         onClick={() => setViewing(true)}
@@ -83,7 +95,7 @@ export function PhotoGallery({ photos, alt }: { photos: string[]; alt: string })
       </div>
 
       {count > 1 && (
-        <div className="flex gap-2 overflow-x-auto pb-1">
+        <div ref={strip} className="relative flex min-w-0 gap-2 overflow-x-auto pb-1">
           {photos.map((src, i) => (
             <button
               key={src}
