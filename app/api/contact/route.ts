@@ -1,65 +1,66 @@
-// import type { NextApiRequest, NextApiResponse } from "next";
-import nodemailer from "nodemailer";
+// j.t_timepieces/app/api/contact/route.ts
+// Emails a message from the site's contact form to the business inbox.
+import nodemailer from "nodemailer"
 
-// type ResponseData = {
-//     message: string
-// }
-
-type FormData = {
-    name: string
-    email: string
-    message: string
+type Inquiry = {
+  name?: string
+  email?: string
+  phone?: string
+  reason?: string
+  message?: string
+  // Set when the message was sent from a watch's page.
+  watch?: { stockId?: string; title?: string; url?: string }
 }
 
-const corsHeaders = {
-    "Access-Control-Allow-Origin": "*", // or specify your domain instead of '*'
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
-};
-
-export async function OPTIONS() {
-    // Handles the CORS preflight
-    return new Response(null, { status: 204, headers: corsHeaders })
-}
+const clean = (v: unknown, max = 200) => (typeof v === "string" ? v.replace(/[\r\n]+/g, " ").trim().slice(0, max) : "")
 
 export async function POST(req: Request) {
-    try {
-        const { message, email }: FormData = await req.json();
+  try {
+    const body: Inquiry = await req.json()
+    const name = clean(body.name)
+    const email = clean(body.email)
+    const phone = clean(body.phone, 40)
+    const reason = clean(body.reason, 80)
+    const message = typeof body.message === "string" ? body.message.trim().slice(0, 5000) : ""
+    const watch = body.watch
+      ? { stockId: clean(body.watch.stockId, 40), title: clean(body.watch.title), url: clean(body.watch.url, 300) }
+      : null
 
-        const transporter = nodemailer.createTransport({
-            service: "gmail", // or your SMTP service
-            auth: {
-                user: process.env.BUSINESS_EMAIL,
-                pass: process.env.APP_PASSWORD, // app password, not your actual password
-            },
-        });
-
-        // await transporter.sendMail({
-        //     from: email,
-        //     to: process.env.BUSINESS_EMAIL,
-        //     subject: `New Lead from ${name}`,
-        //     text: message,
-        // });
-        //
-        const email_response = await transporter.sendMail({
-            from: `"Inquires" <${process.env.BUSINESS_EMAIL}>`,
-            to: process.env.BUSINESS_EMAIL,
-            subject: `New Inquiry from ${email}`,
-            text: message,
-        });
-        console.info('This is the response from the email server: ', email_response)
-
-        // INFO: Should get the response from the 'email_response' and return that response
-        // maybe in the body of the Response????
-        return new Response(JSON.stringify({ message: "Sent email", data: email_response }), {
-            status: 200,
-            headers: { "Content-Type": "application/json" },
-        });
-    } catch (err) {
-        console.error(err)
-        return new Response(JSON.stringify({ error: "Failed to send email." }), {
-            status: 500,
-            headers: { "Content-Type": "application/json" },
-        })
+    if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !message) {
+      return Response.json({ error: "Name, a valid email and a message are required." }, { status: 400 })
     }
+
+    const transporter = nodemailer.createTransport({
+      service: "gmail",
+      auth: {
+        user: process.env.BUSINESS_EMAIL,
+        pass: process.env.APP_PASSWORD, // Gmail app password, not the account password
+      },
+    })
+
+    const subject = watch?.title ? `Inquiry: ${watch.title} — ${name}` : `New inquiry from ${name}`
+    const details = [
+      `Name: ${name}`,
+      `Email: ${email}`,
+      phone ? `Phone: ${phone}` : "",
+      reason ? `About: ${reason}` : "",
+      watch?.title ? `Watch: ${watch.title}${watch.stockId ? ` (${watch.stockId})` : ""}` : "",
+      watch?.url ? `Link: ${watch.url}` : "",
+    ].filter(Boolean)
+    const text = `${details.join("\n")}\n\n${message}`
+
+    const sent = await transporter.sendMail({
+      from: `"Website inquiries" <${process.env.BUSINESS_EMAIL}>`,
+      to: process.env.BUSINESS_EMAIL,
+      replyTo: `"${name.replace(/"/g, "")}" <${email}>`, // hitting Reply answers the customer
+      subject,
+      text,
+    })
+    console.info("Inquiry emailed:", sent.messageId)
+
+    return Response.json({ message: "Sent" })
+  } catch (err) {
+    console.error(err)
+    return Response.json({ error: "Failed to send email." }, { status: 500 })
+  }
 }
