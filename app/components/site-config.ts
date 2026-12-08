@@ -5,7 +5,7 @@ export const SITE = {
   name: "JT Timepieces",
   tagline: "Browse the current collection and get in touch — we'll help you find the right piece.",
   email: "jonathan@jttimepieces.com",
-  phone: "(903) 423-2386",
+  phone: "(903) 347-3481",
   location: "By appointment",
   url: "https://www.jttimepieces.com",
   // Logo lives in /public. Intrinsic size 1400×1130; rendered small via className.
@@ -21,4 +21,9 @@ export const NAV_LINKS = [
   { label: "Contact", href: "/#contact" },
 ]
 
-export const CONTACT_REASONS = ["General question", "Availability / pricing", "Schedule a viewing", "Something else"]
+export const CONTACT_REASONS = [
+  "General question",
+  "Availability / pricing",
+  // "Schedule a viewing",
+  "Something else"
+]
