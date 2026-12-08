@@ -20,7 +20,9 @@ export function WatchCard({ listing, priority = false }: { listing: Listing; pri
             fill
             priority={priority}
             sizes="(min-width: 1024px) 360px, 48vw"
-            className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+            quality={90}
+            // contain, not cover: the whole watch shows, whatever the photo's shape.
+            className="object-contain transition-transform duration-500 group-hover:scale-[1.03]"
           />
         ) : (
           <div className="flex h-full items-center justify-center text-muted-foreground">

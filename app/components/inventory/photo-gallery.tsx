@@ -1,14 +1,17 @@
 // j.t_timepieces/app/components/inventory/photo-gallery.tsx
-// Big photo with arrows, swipe and thumbnails.
+// Big photo with arrows, swipe and thumbnails. Click or tap it to open the
+// full-screen viewer, where you can zoom in.
 "use client"
 
 import * as React from "react"
 import Image from "next/image"
-import { ChevronLeft, ChevronRight, Watch } from "lucide-react"
+import { ChevronLeft, ChevronRight, Expand, Watch } from "lucide-react"
+import { PhotoViewer } from "./photo-viewer"
 import { cn } from "@/lib/utils"
 
 export function PhotoGallery({ photos, alt }: { photos: string[]; alt: string }) {
   const [index, setIndex] = React.useState(0)
+  const [viewing, setViewing] = React.useState(false)
   const touchX = React.useRef<number | null>(null)
   const count = photos.length
   const go = React.useCallback((step: number) => setIndex((i) => (i + step + count) % count), [count])
@@ -24,7 +27,8 @@ export function PhotoGallery({ photos, alt }: { photos: string[]; alt: string })
   return (
     <div className="flex flex-col gap-3">
       <div
-        className="group relative aspect-square overflow-hidden rounded-lg border bg-muted"
+        className="group relative aspect-square cursor-zoom-in overflow-hidden rounded-lg border bg-muted"
+        onClick={() => setViewing(true)}
         tabIndex={count > 1 ? 0 : undefined}
         role={count > 1 ? "region" : undefined}
         aria-roledescription={count > 1 ? "carousel" : undefined}
@@ -49,10 +53,24 @@ export function PhotoGallery({ photos, alt }: { photos: string[]; alt: string })
             fill
             priority={i === 0}
             sizes="(min-width: 1024px) 560px, 100vw"
-            className={cn("object-cover transition-opacity duration-300", i === index ? "opacity-100" : "opacity-0")}
+            quality={90}
+            // The whole photo, never cropped.
+            className={cn("object-contain transition-opacity duration-300", i === index ? "opacity-100" : "opacity-0")}
             aria-hidden={i !== index}
           />
         ))}
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation()
+            setViewing(true)
+          }}
+          aria-label="View full screen and zoom"
+          title="View full screen and zoom"
+          className="absolute right-3 top-3 flex size-9 items-center justify-center rounded-full bg-background/90 shadow-sm transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
+        >
+          <Expand className="size-4" />
+        </button>
         {count > 1 && (
           <>
             <Arrow side="left" onClick={() => go(-1)} />
@@ -83,6 +101,7 @@ export function PhotoGallery({ photos, alt }: { photos: string[]; alt: string })
           ))}
         </div>
       )}
+      {viewing && <PhotoViewer photos={photos} alt={alt} index={index} onIndexChange={setIndex} onClose={() => setViewing(false)} />}
     </div>
   )
 }
@@ -92,7 +111,10 @@ function Arrow({ side, onClick }: { side: "left" | "right"; onClick: () => void 
   return (
     <button
       type="button"
-      onClick={onClick}
+      onClick={(e) => {
+        e.stopPropagation()
+        onClick()
+      }}
       aria-label={side === "left" ? "Previous photo" : "Next photo"}
       className={cn(
         "absolute top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-background/90 shadow-sm transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100",

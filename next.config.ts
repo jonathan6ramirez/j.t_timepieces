@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
       ? [{ protocol: supabaseHost.startsWith("localhost") || supabaseHost.startsWith("127.") ? "http" : "https", hostname: supabaseHost.split(":")[0], port: supabaseHost.split(":")[1] ?? "", pathname: "/storage/v1/object/public/item-photos/**" }]
       : [],
     formats: ["image/avif", "image/webp"],
+    // 90 for watch photos (the default 75 softens dial text); 75 for everything else.
+    qualities: [75, 90],
     // Photos only change when their path changes, so cache them for a month.
     minimumCacheTTL: 60 * 60 * 24 * 30,
   },
