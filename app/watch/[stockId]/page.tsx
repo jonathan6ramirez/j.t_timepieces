@@ -79,7 +79,14 @@ export default async function WatchPage({ params }: Props) {
               <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">{l.title}</h1>
               {sub && <p className="mt-2 text-muted-foreground">{sub}</p>}
               <div className="mt-4 flex flex-wrap items-center gap-3">
-                <p className="text-2xl font-semibold tabular-nums">{priceLabel(l.price)}</p>
+                {l.price == null ? (
+                  // No price set: point them to the message form below.
+                  <a href="#inquire" className="text-xl font-semibold underline-offset-4 hover:underline">
+                    {priceLabel(null)}
+                  </a>
+                ) : (
+                  <p className="text-2xl font-semibold tabular-nums">{priceLabel(l.price)}</p>
+                )}
                 <span className="rounded-full border bg-card px-2.5 py-1 text-xs font-medium">{STATUS_LABEL[l.status]}</span>
               </div>
               <div className="mt-5 flex flex-col gap-2 sm:flex-row">
@@ -115,7 +122,7 @@ export default async function WatchPage({ params }: Props) {
             title="Ask about this watch"
             description={`We'll reply by email about the ${l.title} — usually within a day.`}
             defaultReason="Availability / pricing"
-            defaultMessage={`Hi, I'm interested in the ${l.title}${l.reference_number ? ` (ref. ${l.reference_number})` : ""}.`}
+            defaultMessage={`Hi, I'm interested in the ${l.title}${l.reference_number ? ` (ref. ${l.reference_number})` : ""}.${l.price == null ? " Could you share the price?" : ""}`}
             watch={{ stockId: l.stock_id, title: l.title, url }}
           />
         </div>

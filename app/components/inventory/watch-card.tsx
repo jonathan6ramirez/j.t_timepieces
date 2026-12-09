@@ -39,7 +39,11 @@ export function WatchCard({ listing, priority = false }: { listing: Listing; pri
         <p className="truncate text-[11px] font-medium uppercase tracking-widest text-muted-foreground sm:text-xs">{listing.brand}</p>
         <h3 className="line-clamp-2 text-sm font-medium leading-snug sm:text-base">{listing.title}</h3>
         {sub && <p className="truncate text-xs text-muted-foreground sm:text-sm">{sub}</p>}
-        <p className="mt-auto pt-1.5 text-sm font-semibold tabular-nums sm:pt-2 sm:text-base">{priceLabel(listing.price)}</p>
+        {listing.price == null ? (
+          <p className="mt-auto pt-1.5 text-xs font-medium text-muted-foreground sm:pt-2 sm:text-sm">{priceLabel(null)}</p>
+        ) : (
+          <p className="mt-auto pt-1.5 text-sm font-semibold tabular-nums sm:pt-2 sm:text-base">{priceLabel(listing.price)}</p>
+        )}
       </div>
     </Link>
   )

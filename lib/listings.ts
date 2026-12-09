@@ -98,7 +98,9 @@ export const conditionLabel = (v: string | null) => (v ? (CONDITION[v] ?? v) : n
 export const includedLabel = (v: string | null) => (v ? (INCLUDED[v] ?? v) : null)
 
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 })
-export const priceLabel = (p: number | null) => (p == null ? "Price on request" : usd.format(p))
+// No retail price set in Caseback: the watch is still listed, with this instead.
+export const NO_PRICE = "Contact us for pricing"
+export const priceLabel = (p: number | null) => (p == null ? NO_PRICE : usd.format(p))
 
 // The ref line under a title: "126610LV · 2023"
 export const subtitle = (l: Listing) => [l.reference_number, l.production_year].filter(Boolean).join(" · ")
