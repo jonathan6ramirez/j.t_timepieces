@@ -38,13 +38,31 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!l) return { title: `No longer available · ${SITE.name}`, robots: { index: false } }
   const description =
     l.description?.slice(0, 160) ?? [l.brand, l.model, subtitle(l), priceLabel(l.price)].filter(Boolean).join(" · ")
-  const image = l.photos[0] ? photoUrl(l.photos[0]) : undefined
+  const path = `/watch/${encodeURIComponent(l.stock_id)}`
+  // A JPEG made for link previews from the cover photo (see app/og/watch).
+  // ?v= changes with the cover, so apps that cache previews pick up a new one.
+  const image = {
+    url: `/og/watch/${encodeURIComponent(l.stock_id)}?v=${coverVersion(l.photos[0])}`,
+    width: 1200,
+    height: 630,
+    type: "image/jpeg",
+    alt: l.title,
+  }
   return {
     title: `${l.title} · ${SITE.name}`,
     description,
-    alternates: { canonical: `/watch/${encodeURIComponent(l.stock_id)}` },
-    openGraph: { title: l.title, description, images: image ? [image] : undefined, type: "website" },
+    alternates: { canonical: path },
+    openGraph: { title: l.title, description, url: path, siteName: SITE.name, images: [image], type: "website" },
+    twitter: { card: "summary_large_image", title: l.title, description, images: [image] },
   }
+}
+
+// Short, stable tag for the cover photo's file name ("none" without photos).
+function coverVersion(cover: string | undefined) {
+  if (!cover) return "none"
+  let h = 0
+  for (const ch of cover) h = (h * 31 + ch.charCodeAt(0)) >>> 0
+  return h.toString(36)
 }
 
 export default async function WatchPage({ params }: Props) {
