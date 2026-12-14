@@ -87,7 +87,62 @@ export const STATUS_LABEL: Record<Listing["status"], string> = {
   at_service: "Being serviced",
 }
 
-const CONDITION: Record<string, string> = { brand_new: "Brand new", pre_owned: "Pre-owned", other: "Other" }
+// Condition grades (the same as Caseback's, which follow Grailzee's) and what
+// each means, for the condition guide on the watch page.
+export const CONDITIONS = [
+  { value: "new", label: "New", points: ["Unworn, with no signs of wear."] },
+  { value: "like_new", label: "Like New", points: ["Mint, with only light handling marks."] },
+  {
+    value: "very_good",
+    label: "Very Good",
+    points: [
+      "Worn, with minimal signs of wear.",
+      "Crystal, hands, dial, case and movement in very good condition.",
+      "May have been polished.",
+    ],
+  },
+  {
+    value: "good",
+    label: "Good",
+    points: [
+      "Signs of wear or scratches.",
+      "Crystal, hands, dial, case and movement in good condition.",
+      "No large dents and no hairline cracks.",
+      "May have been polished.",
+    ],
+  },
+  {
+    value: "fair",
+    label: "Fair",
+    points: [
+      "Obvious signs of wear or scratches.",
+      "Crystal may have been replaced.",
+      "Dents may be visible or deep.",
+      "May have been polished, and may need service.",
+    ],
+  },
+  {
+    value: "vintage",
+    label: "Vintage",
+    points: [
+      "Made before 2000.",
+      "The photos show its condition.",
+      "Works as it should unless noted otherwise.",
+      "May need service, and may have genuine parts that aren't original to it.",
+    ],
+  },
+  {
+    value: "aftermarket",
+    label: "Aftermarket",
+    points: [
+      "Cosmetically customized.",
+      "Only the original parts can be authenticated.",
+      "The photos show its condition.",
+      "Works as it should unless noted otherwise.",
+    ],
+  },
+] as const
+const CONDITION: Record<string, string> = Object.fromEntries(CONDITIONS.map((c) => [c.value, c.label]))
 const INCLUDED: Record<string, string> = {
   watch_only: "Watch only",
   box: "Original box",

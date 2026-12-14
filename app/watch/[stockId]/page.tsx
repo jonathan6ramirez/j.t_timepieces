@@ -1,6 +1,7 @@
 // j.t_timepieces/app/watch/[stockId]/page.tsx
 // One watch: photos, price, details and a message form about it.
 import type { Metadata } from "next"
+import type { ReactNode } from "react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowLeft } from "lucide-react"
@@ -16,6 +17,7 @@ import {
   subtitle,
   type Listing,
 } from "@/lib/listings"
+import { ConditionGuide } from "../../components/condition-guide"
 import { ContactForm } from "../../components/contact-form"
 import { PhotoGallery } from "../../components/inventory/photo-gallery"
 import { SiteFooter } from "../../components/site-footer"
@@ -161,7 +163,8 @@ export default async function WatchPage({ params }: Props) {
 const mm = (v: number | null) => (v == null ? null : `${Number(v)} mm`)
 
 function specGroups(l: Listing) {
-  const groups: { title: string; rows: [string, string | number | null][] }[] = [
+  const condition = conditionLabel(l.condition)
+  const groups: { title: string; rows: [string, ReactNode][] }[] = [
     {
       title: "Overview",
       rows: [
@@ -169,7 +172,15 @@ function specGroups(l: Listing) {
         ["Model", l.model],
         ["Reference", l.reference_number],
         ["Year", l.production_year],
-        ["Condition", conditionLabel(l.condition)],
+        [
+          "Condition",
+          condition && (
+            <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              {condition}
+              <ConditionGuide current={l.condition} />
+            </span>
+          ),
+        ],
         ["Included", includedLabel(l.items_included)],
       ],
     },
@@ -211,7 +222,7 @@ function specGroups(l: Listing) {
     },
   ]
   return groups
-    .map((g) => ({ ...g, rows: g.rows.filter(([, v]) => v != null && v !== "") as [string, string | number][] }))
+    .map((g) => ({ ...g, rows: g.rows.filter(([, v]) => v != null && v !== "" && v !== false) }))
     .filter((g) => g.rows.length)
 }
 
@@ -227,7 +238,7 @@ function productJsonLd(l: Listing, url: string) {
     description: l.description ?? undefined,
     image: l.photos.map(photoUrl),
     itemCondition:
-      l.condition === "brand_new" ? "https://schema.org/NewCondition" : "https://schema.org/UsedCondition",
+      l.condition === "new" ? "https://schema.org/NewCondition" : "https://schema.org/UsedCondition",
     offers:
       l.price == null
         ? undefined
