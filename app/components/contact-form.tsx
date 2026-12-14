@@ -34,6 +34,8 @@ export function ContactForm({
   const [form, setForm] = React.useState<FormState>(empty)
   const [errors, setErrors] = React.useState<FormErrors>({})
   const [submitting, setSubmitting] = React.useState(false)
+  // Hidden from people; bots fill it in, and the message is dropped.
+  const [website, setWebsite] = React.useState("")
 
   const update = (key: keyof FormState) => (value: string) => {
     setForm((f) => ({ ...f, [key]: value }))
@@ -57,7 +59,7 @@ export function ContactForm({
       const res = await fetch(CONTACT_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, watch }),
+        body: JSON.stringify({ ...form, watch, website }),
       })
       if (!res.ok) throw new Error(`Request failed (${res.status})`)
       toast.success("Message sent", { description: "Thanks — we'll be in touch soon." })
@@ -78,6 +80,10 @@ export function ContactForm({
       </CardHeader>
       <CardContent>
         <FieldGroup>
+          <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+            <label htmlFor="website">Website</label>
+            <input id="website" name="website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
+          </div>
           <Field>
             <FieldLabel htmlFor="name">Name</FieldLabel>
             <Input id="name" value={form.name} onChange={(e) => update("name")(e.target.value)} aria-invalid={!!errors.name} placeholder="Jane Doe" autoComplete="name" />
